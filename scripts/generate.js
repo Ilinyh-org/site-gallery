@@ -46,7 +46,7 @@ export function renderPage(sites) {
         <a class="tile preview--${variant}" href="${esc(site.url)}" target="_blank" rel="noopener noreferrer"
            aria-label="${esc(site.name)} — ${esc(page)} (opens in a new tab)">
           <img src="${imgSrc}" alt="Screenshot of ${esc(site.name)}, ${esc(page)} page"
-               loading="lazy" decoding="async" width="1280" height="720"
+               loading="lazy" decoding="async" width="1280" height="1500"
                onerror="this.closest('.card').hidden=true;window.filterCheck&&filterCheck()">
         </a>
         <div class="card-meta">

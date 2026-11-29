@@ -4,8 +4,12 @@ import 'dotenv/config';
 import { chromium } from 'playwright';
 import { loadConfig, screenshotKeys, pageSlug } from './lib.js';
 
-const WIDTH = 1280;
-const HEIGHT = 720;
+// Issue #45: capture viewport matches the final grid-cell proportions
+// (desktop cell ≈ 324×380 for the md preview variant → ratio ≈ 0.85) so
+// object-fit: cover tiles don't cut the sides of the site. Env-tunable via
+// CAPTURE_WIDTH / CAPTURE_HEIGHT for tuning without code changes.
+const WIDTH = parseInt(process.env.CAPTURE_WIDTH || '1280', 10);
+const HEIGHT = parseInt(process.env.CAPTURE_HEIGHT || '1500', 10);
 const TIMEOUT = parseInt(process.env.CAPTURE_TIMEOUT || '30000', 10);
 const CONCURRENCY = Math.max(1, parseInt(process.env.CAPTURE_CONCURRENCY || '4', 10));
 
