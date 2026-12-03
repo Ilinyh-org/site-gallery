@@ -1,0 +1,14 @@
+# Site-level information (header/footer/metadata) for the gallery.
+# Issue #46: moved out of scripts/generate.js so content edits don't touch code.
+site:
+  name: "Site Gallery"                # header brand text
+  title: "Site Screenshots Gallery"   # <title> / og:title / og:site_name
+  description: "A curated collection of interesting websites — screenshots-first, minimalist, quietly organized."
+  intro:
+    heading: "A collection of websites."
+    text: "A curated visual directory of interesting sites, organized by screenshots."
+  footer:
+    copyright: "Gleb Ilinykh"         # © <year> <copyright>
+    source:
+      label: "Source"
+      url: "https://github.com/Ilinyh-org/site-gallery"

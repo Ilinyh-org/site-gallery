@@ -1,8 +1,30 @@
 // Tests for non-capture helpers (lib.js). Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pageSlug, screenshotKeys, publicUrl, loadConfig, sizeVariant } from '../scripts/lib.js';
+import { pageSlug, screenshotKeys, publicUrl, loadConfig, loadSiteConfig, sizeVariant } from '../scripts/lib.js';
 import path from 'node:path';
+
+// Issue #46: site info lives in config/site.yaml.
+test('loadSiteConfig loads header/footer info from config/site.yaml', () => {
+  const meta = loadSiteConfig();
+  assert.equal(meta.site.name, 'Site Gallery');
+  assert.equal(meta.site.title, 'Site Screenshots Gallery');
+  assert.ok(meta.site.description.length > 0);
+  assert.ok(meta.site.intro.heading);
+  assert.equal(meta.site.footer.source.url, 'https://github.com/Ilinyh-org/site-gallery');
+});
+
+test('loadSiteConfig rejects malformed site.yaml', () => {
+  const root = path.join(process.cwd(), 'tests', '.tmp-site-root');
+  fs.rmSync(root, { recursive: true, force: true });
+  fs.mkdirSync(path.join(root, 'config'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'config', 'site.yaml'), 'site: {}\n');
+  try {
+    assert.throws(() => loadSiteConfig(root), /Invalid config\/site\.yaml/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test('pageSlug maps paths per spec', () => {
   assert.equal(pageSlug('/'), 'index');

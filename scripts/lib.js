@@ -20,6 +20,24 @@ export function loadConfig(root = process.cwd()) {
   return doc.sites;
 }
 
+// Site-level info (issue #46): header/footer/metadata from config/site.yaml.
+export function loadSiteConfig(root = process.cwd()) {
+  const file = path.join(root, 'config', 'site.yaml');
+  const doc = yaml.load(fs.readFileSync(file, 'utf8'));
+  const s = doc && doc.site;
+  if (!s || !s.name || !s.title || !s.description) {
+    throw new Error('Invalid config/site.yaml: expected `site:` with name, title, description');
+  }
+  if (!s.intro || !s.intro.heading || !s.intro.text) {
+    throw new Error('Invalid config/site.yaml: expected site.intro.heading and site.intro.text');
+  }
+  const f = s.footer || {};
+  if (!f.copyright || !f.source || !f.source.label || !f.source.url) {
+    throw new Error('Invalid config/site.yaml: expected site.footer.copyright and site.footer.source {label,url}');
+  }
+  return doc;
+}
+
 // "about/team" -> "about-team"
 export function pageSlug(pagePath) {
   const clean = pagePath.replace(/^\/+|\/+$/g, '');

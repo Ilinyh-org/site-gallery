@@ -3,7 +3,7 @@
 // fixed-height viewport previews, system/light/dark themes, filters + search + count.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { loadConfig, pageSlug, publicUrl, sizeVariant } from './lib.js';
+import { loadConfig, loadSiteConfig, pageSlug, publicUrl, sizeVariant } from './lib.js';
 
 // S3 mode (issue #36): when S3_PUBLIC_URL is set, tiles point at S3-hosted
 // screenshots; otherwise tiles use same-origin relative paths (Pages assets).
@@ -64,7 +64,8 @@ ${[...values].map((v) => `        <button type="button" class="chip" data-kind="
     </div>`
     : '';
 
-  const description = 'A curated collection of interesting websites — screenshots-first, minimalist, quietly organized.';
+  const meta = loadSiteConfig();
+  const description = meta.site.description;
   const ogImage = `${SITE_URL}/screenshots/${esc(sites[0]?.slug || 'site')}/index.png`;
 
   return `<!DOCTYPE html>
@@ -72,12 +73,12 @@ ${[...values].map((v) => `        <button type="button" class="chip" data-kind="
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Site Screenshots Gallery</title>
+  <title>${esc(meta.site.title)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${SITE_URL}/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Site Screenshots Gallery">
-  <meta property="og:title" content="Site Screenshots Gallery">
+  <meta property="og:site_name" content="${esc(meta.site.title)}">
+  <meta property="og:title" content="${esc(meta.site.title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${SITE_URL}/">
   <meta property="og:image" content="${ogImage}">
@@ -89,7 +90,7 @@ ${[...values].map((v) => `        <button type="button" class="chip" data-kind="
 </head>
 <body>
   <header class="site-header">
-    <p class="site-name">Site Gallery</p>
+    <p class="site-name">${esc(meta.site.name)}</p>
     <nav class="theme-nav" aria-label="Theme">
       <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">System</button>
       <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button>
@@ -99,8 +100,8 @@ ${[...values].map((v) => `        <button type="button" class="chip" data-kind="
 
   <main id="main">
     <section class="intro">
-      <h1>A collection of websites.</h1>
-      <p>A curated visual directory of interesting sites, organized by screenshots.</p>
+      <h1>${esc(meta.site.intro.heading)}</h1>
+      <p>${esc(meta.site.intro.text)}</p>
     </section>
 
     <section class="toolbar" aria-label="Gallery filters">
@@ -131,7 +132,7 @@ ${cards.join('\n')}
   </main>
 
   <footer class="site-footer">
-    <p>&copy; ${new Date().getFullYear()} Gleb Ilinykh &middot; <a href="https://github.com/Ilinyh-org/site-gallery">Source</a></p>
+    <p>&copy; ${new Date().getFullYear()} ${esc(meta.site.footer.copyright)} &middot; <a href="${esc(meta.site.footer.source.url)}">${esc(meta.site.footer.source.label)}</a></p>
   </footer>
 
   <script type="module" src="js/filter.js"></script>
